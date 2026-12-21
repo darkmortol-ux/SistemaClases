@@ -95,7 +95,26 @@ public class ClaseManager {
 
     public void resetearClase(Player player) {
         PlayerClaseData data = getDatos(player.getUniqueId());
+        ClaseDefinicion claseAnterior = data.getClase();
+
+        // El reinicio debe retirar también el foco de la clase anterior.
+        if (claseAnterior != null) {
+            var inventario = player.getInventory();
+            for (int i = 0; i < inventario.getSize(); i++) {
+                var item = inventario.getItem(i);
+                if (item != null && plugin.getHabilidadItemService().getClaseDelFoco(item) == claseAnterior) {
+                    inventario.setItem(i, null);
+                }
+            }
+
+            var offhand = inventario.getItemInOffHand();
+            if (plugin.getHabilidadItemService().getClaseDelFoco(offhand) == claseAnterior) {
+                inventario.setItemInOffHand(null);
+            }
+        }
+
         data.setClase(null);
+        data.setCooldownExpiraEn(0);
         attributeService.limpiarModificadores(player);
         save();
     }
